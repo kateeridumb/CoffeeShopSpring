@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Товары</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<form class="filter" method="get" th:action="@{/products}">
+    <input name="q" placeholder="Поиск по названию..." th:value="${param.q}">
+    <select name="sort">
+        <option value="">Без сортировки</option>
+        <option value="asc" th:selected="${param.sort=='asc'}">Цена ↑</option>
+        <option value="desc" th:selected="${param.sort=='desc'}">Цена ↓</option>
+    </select>
+    <button type="submit">Применить</button>
+</form>
+
+<form method="post">
+    <table class="table">
+        <thead>
+        <tr>
+            <th></th>
+            <th>Название</th>
+            <th>Цена</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${products}">
+            <td><input type="checkbox" name="ids" th:value="${p.id}"></td>
+            <td th:text="${p.title}"></td>
+            <td th:text="${p.price} + ' ₽'"></td>
+            <td><span th:text="${p.deleted} ? 'Скрыт' : 'Активен'"></span></td>
+            <td>
+                <a th:href="@{'/products/edit/' + ${p.id}}">✏ Редактировать</a> |
+                <a th:href="@{'/products/delete-logical/' + ${p.id}}">👁 Скрыть</a> |
+                <a th:href="@{'/products/delete-physical/' + ${p.id}}" style="color:red;">🗑 Удалить навсегда</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="actions">
+        <button type="submit" formaction="/products/delete-logical">Логическое удаление выбранных</button>
+
+        <button type="submit" formaction="/products/delete-physical" style="color:red">Физическое удаление выбранных</button>
+    </div>
+</form>
+
+<a class="btn add" href="/products/create">+ Добавить товар</a>
+
+</body>
+</html>
